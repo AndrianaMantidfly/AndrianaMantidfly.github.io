@@ -1,0 +1,303 @@
+/* ================= PS1 USER INTERFACE =================
+   Loaded after style.css and overrides it. Pixel font sizes are multiples of 8
+   (one font pixel = 1/8 em) so every glyph lands on whole screen pixels. */
+#ui, #ui *, .level-banner, .level-banner * {
+  font-family: 'PSXPixel', monospace !important;
+  -webkit-font-smoothing: none; -moz-osx-font-smoothing: unset; font-smooth: never;
+  text-rendering: optimizeSpeed; letter-spacing: 0 !important; font-weight: 400 !important;
+  border-radius: 0 !important;
+}
+:root {
+  --ps-win1: #1e2a5c; --ps-win2: #070a1c; --ps-edge: #c9cddb; --ps-edge2: #48548c;
+  --ps-text: #e6e8f2; --ps-dim: #8a90b0; --ps-sel: #ffe14d; --ps-green: #7dff9a; --ps-red: #ff4a3a;
+  --ps-dither: repeating-conic-gradient(rgba(0,0,0,.22) 0 25%, rgba(0,0,0,0) 0 50%) 0 0 / 4px 4px;
+}
+
+/* ---------- windows (title / pause / game over) ---------- */
+.panel {
+  width: min(448px, 94vw);
+  padding: 24px 24px 20px !important;
+  background: var(--ps-dither), linear-gradient(180deg, var(--ps-win1) 0%, var(--ps-win2) 100%) !important;
+  border: 4px solid var(--ps-edge) !important;
+  box-shadow: 0 0 0 4px #000, inset 0 0 0 4px var(--ps-edge2), 12px 12px 0 4px rgba(0,0,0,.55) !important;
+  animation: psWinIn .28s steps(4) both !important;
+  text-align: left;
+  image-rendering: pixelated;
+}
+.panel::before { content: none !important; }
+@keyframes psWinIn { from { opacity: 0; transform: translate(-50%, -50%) scaleY(.1); } to { opacity: 1; transform: translate(-50%, -50%) scaleY(1); } }
+.stamp, .stamp.danger {
+  font-size: 16px !important; line-height: 16px; color: var(--ps-dim) !important;
+  margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--ps-edge2);
+}
+.stamp.danger { color: var(--ps-red) !important; }
+.panel h1 {
+  font-size: 64px !important; line-height: 64px !important; margin: 0 0 16px !important;
+  color: #f2f2f6; text-transform: uppercase; text-align: center;
+  text-shadow: 4px 4px 0 #3a3f6a, 8px 8px 0 #000 !important;
+}
+.panel h1 em { color: var(--ps-green) !important; animation: none !important; text-shadow: 4px 4px 0 #0b5a28, 8px 8px 0 #000 !important; }
+.panel h2 {
+  font-size: 32px !important; line-height: 32px !important; margin: 0 0 16px !important;
+  color: #fff; text-shadow: 4px 4px 0 #000 !important; text-align: center;
+}
+#over h2 { color: #ffb0a8; }
+.panel p {
+  font-size: 16px !important; line-height: 24px !important; color: #c8ccdc !important;
+  margin-bottom: 16px !important; text-shadow: 2px 2px 0 #000;
+}
+.controls {
+  max-width: none; margin: 0 0 16px !important; padding: 8px 12px;
+  background: rgba(0,0,0,.35); border: 2px solid var(--ps-edge2);
+  font-size: 16px !important; line-height: 32px !important; color: #b8bcd0 !important;
+}
+kbd {
+  display: inline-block; min-width: 24px; padding: 0 6px; margin-right: 4px;
+  font-size: 16px !important; line-height: 20px; text-align: center;
+  color: #fff; background: #000; border: 2px solid var(--ps-dim) !important; box-shadow: 2px 2px 0 #000;
+}
+
+/* ---------- menu items with a blinking ▶ cursor ---------- */
+.btn, .btn-ghost, .menu-levels .btn, #pause .btn, #pause .btn-ghost {
+  position: relative; display: block; width: 100% !important; max-width: none !important;
+  margin: 0 !important; padding: 8px 12px 8px 36px !important;
+  font-size: 24px !important; line-height: 24px !important; text-align: left !important;
+  color: var(--ps-text) !important; background: transparent !important;
+  border: 0 !important; box-shadow: none !important; filter: none !important;
+  text-shadow: 3px 3px 0 #000 !important; transition: none !important; transform: none !important;
+  cursor: pointer; animation: none !important; outline: none;
+}
+.btn:hover:not(:disabled), .btn:focus-visible { color: var(--ps-sel) !important; background: linear-gradient(90deg, rgba(255,225,77,.16), rgba(255,225,77,0)) !important; }
+.btn:hover:not(:disabled)::before, .btn:focus-visible::before {
+  content: '▶'; position: absolute; left: 10px; top: 8px; color: var(--ps-sel);
+  animation: psBlink .5s steps(2) infinite;
+}
+@keyframes psBlink { 50% { opacity: 0; } }
+.btn:active:not(:disabled) { transform: translateX(4px) !important; }
+.btn-level2 { color: #c8b0ff !important; }
+.btn-secret { color: #ffcc66 !important; }
+.btn-ghost { color: var(--ps-dim) !important; font-size: 16px !important; line-height: 16px !important; margin-top: 4px !important; }
+.btn.locked, .btn:disabled { color: #5a5e78 !important; opacity: 1 !important; cursor: not-allowed; }
+.btn.locked::after { content: ' ■'; color: #5a5e78; }
+.menu-levels { gap: 4px !important; margin-top: 8px !important; align-items: stretch !important; }
+.menu-levels .btn { width: 100% !important; }
+.unlock-hint {
+  font-size: 16px !important; line-height: 24px !important; color: #6a8a78 !important;
+  margin: 8px 0 0 !important; padding-top: 8px; border-top: 2px solid var(--ps-edge2); max-width: none !important;
+}
+.err { font-size: 16px !important; line-height: 24px !important; color: var(--ps-red) !important; }
+
+/* ---------- HUD ---------- */
+#hud {
+  padding: 12px 12px !important; padding-top: max(12px, env(safe-area-inset-top)) !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+}
+#hud::after { content: none !important; }
+.hud-left, .hud-mid, .hud-right {
+  min-width: 112px; padding: 8px 12px 6px;
+  background: var(--ps-dither), rgba(6, 9, 26, .78);
+  border: 2px solid var(--ps-edge); box-shadow: 0 0 0 2px #000, inset 0 0 0 2px var(--ps-edge2), 4px 4px 0 2px rgba(0,0,0,.5);
+}
+.hud-mid { min-width: 72px; }
+#hud .label, .label.mini { font-size: 8px !important; line-height: 8px; color: var(--ps-dim) !important; margin: 0 0 4px !important; opacity: 1 !important; }
+.label.mini { margin-top: 6px !important; font-size: 8px !important; }
+#score, #dist, #levelNum {
+  font-size: 32px !important; line-height: 32px !important; color: #fff !important;
+  text-shadow: 4px 4px 0 #000 !important; filter: none !important;
+}
+#levelNum { color: #9ad0ff !important; }
+#combo { font-size: 16px !important; line-height: 16px; color: var(--ps-green) !important; text-shadow: 2px 2px 0 #000 !important; }
+.level-track {
+  width: 112px !important; height: 8px !important; margin-top: 6px !important;
+  background: #000 !important; border: 2px solid var(--ps-edge2); box-shadow: none !important;
+}
+.level-prog {
+  background: repeating-linear-gradient(90deg, var(--ps-green) 0 6px, rgba(0,0,0,0) 6px 8px) !important;
+  box-shadow: none !important; transition: none !important;
+}
+.btn-pause {
+  width: 40px; height: 40px; top: calc(max(12px, env(safe-area-inset-top)) + 112px) !important; right: 14px;
+  font-size: 0 !important; padding: 0 !important; color: #fff !important; background: rgba(6,9,26,.85) !important;
+  border: 2px solid var(--ps-edge) !important; box-shadow: 0 0 0 2px #000, 3px 3px 0 2px rgba(0,0,0,.5) !important;
+}
+
+/* power-up chips */
+.powers { gap: 8px !important; bottom: 16px !important; }
+.power-chip {
+  min-width: 72px; padding: 6px 8px 4px !important; font-size: 16px !important; line-height: 16px;
+  background: rgba(6,9,26,.85) !important; border: 2px solid currentColor !important;
+  box-shadow: 0 0 0 2px #000, 3px 3px 0 2px rgba(0,0,0,.5) !important; animation: none !important;
+  text-shadow: 2px 2px 0 #000;
+}
+.power-chip .t { font-size: 8px !important; line-height: 8px; margin-top: 4px; color: #c8ccdc !important; }
+
+/* monkey meter */
+.meter-wrap { width: 72px !important; right: 10px !important; }
+.meter-label { font-size: 8px !important; color: #c8b878 !important; margin-bottom: 6px; text-shadow: 1px 1px 0 #000; }
+.meter-bar {
+  width: 24px !important; height: 128px !important; background: #000 !important;
+  border: 2px solid var(--ps-edge) !important; box-shadow: 0 0 0 2px #000 !important;
+}
+.meter-fill { background: linear-gradient(180deg, #b8ff66, #2a8030) !important; transition: none !important; }
+.meter-fill::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 6px, #000 6px 8px); }
+.meter-fill.ready { background: linear-gradient(180deg, #ffe14d, #ff8a20) !important; box-shadow: none !important; }
+.btn-monkey {
+  font-size: 8px !important; line-height: 10px !important; padding: 6px 2px !important;
+  color: #e8d8a0 !important; background: rgba(6,9,26,.85) !important;
+  border: 2px solid #8a7a4a !important; box-shadow: 0 0 0 2px #000 !important;
+}
+.btn-monkey.ready { color: var(--ps-sel) !important; border-color: var(--ps-sel) !important; animation: psBlinkBorder .6s steps(2) infinite !important; }
+@keyframes psBlinkBorder { 50% { border-color: #ff8a20 !important; } }
+
+/* call-outs */
+#warn {
+  font-size: 24px !important; color: var(--ps-red) !important; bottom: 20% !important;
+  text-shadow: 3px 3px 0 #000 !important; animation: psBlink .5s steps(2) infinite !important;
+  padding: 6px 12px; background: rgba(0,0,0,.6); border: 2px solid var(--ps-red);
+}
+#beatFx {
+  font-size: 24px !important; color: var(--ps-green) !important; filter: none !important;
+  text-shadow: 3px 3px 0 #000, -1px -1px 0 #000 !important;
+}
+#beatFx.perfect { color: var(--ps-sel) !important; }
+#beatFx.show { animation: psPop .5s steps(5) !important; }
+@keyframes psPop {
+  0% { opacity: 0; transform: translate(-50%, 12px) scale(1.5); }
+  20% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -16px) scale(1); }
+}
+
+/* stage banner */
+.level-banner { background: rgba(0,0,0,.35) !important; transition: none !important; }
+.level-banner-inner {
+  padding: 16px 32px !important; transform: none !important; transition: none !important;
+  background: var(--ps-dither), linear-gradient(180deg, var(--ps-win1), var(--ps-win2)) !important;
+  border: 4px solid var(--ps-edge) !important; box-shadow: 0 0 0 4px #000, inset 0 0 0 4px var(--ps-edge2), 12px 12px 0 4px rgba(0,0,0,.55) !important;
+}
+.level-banner-stamp { font-size: 16px !important; color: var(--ps-dim) !important; margin-bottom: 8px; }
+#levelBannerText { font-size: 40px !important; line-height: 40px; color: #fff !important; text-shadow: 4px 4px 0 #000 !important; }
+#levelBannerSub { font-size: 16px !important; color: #9ad0ff !important; margin-top: 8px; }
+
+/* small / phone screens: one step smaller */
+@media (max-width: 700px), (max-height: 560px) {
+  .panel h1 { font-size: 48px !important; line-height: 48px !important; }
+  .panel h2 { font-size: 24px !important; line-height: 24px !important; }
+  .btn, .menu-levels .btn, #pause .btn { font-size: 16px !important; line-height: 16px !important; padding: 8px 8px 8px 30px !important; }
+  .btn:hover:not(:disabled)::before, .btn:focus-visible::before { left: 8px; }
+  .controls { font-size: 8px !important; line-height: 20px !important; }
+  kbd { font-size: 8px !important; line-height: 12px; min-width: 16px; padding: 0 3px; }
+  .panel p, .unlock-hint { font-size: 8px !important; line-height: 14px !important; }
+  #score, #dist, #levelNum { font-size: 24px !important; line-height: 24px !important; }
+  .hud-left, .hud-mid, .hud-right { min-width: 88px; padding: 6px 8px 4px; }
+  .level-track { width: 88px !important; }
+  .power-chip { font-size: 8px !important; min-width: 56px; }
+}
+
+/* layout tightening (fits a 720p window without scrolling) */
+.panel { width: min(576px, 94vw) !important; scrollbar-width: none; }
+.panel::-webkit-scrollbar { display: none; }
+.panel h1 { margin-bottom: 12px !important; }
+.controls { display: block; line-height: 26px !important; }
+#title > p { text-align: center; margin-bottom: 12px !important; }
+.menu-levels .btn { padding-top: 6px !important; padding-bottom: 6px !important; }
+@media (max-width: 700px) {
+  .panel { width: calc(100vw - 24px) !important; padding: 16px 14px 14px !important; }
+  .stamp { font-size: 8px !important; line-height: 8px; }
+  #title > p { font-size: 8px !important; }
+}
+
+/* ---------- Bill cutscene: PS1 dialogue window ---------- */
+#billCanvas { image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; image-rendering: pixelated; }
+.bill-scene, .bill-scene * { font-family: 'PSXPixel', monospace !important; -webkit-font-smoothing: none; letter-spacing: 0 !important; font-weight: 400 !important; }
+.bill-scene { align-items: flex-end !important; }
+.bill-ui {
+  position: absolute !important; left: 50%; bottom: 24px; transform: translateX(-50%);
+  width: min(720px, calc(100vw - 32px)); max-width: none !important; text-align: left !important;
+  padding: 16px 20px 18px !important;
+  background: repeating-conic-gradient(rgba(0,0,0,.22) 0 25%, rgba(0,0,0,0) 0 50%) 0 0 / 4px 4px, linear-gradient(180deg, #2a1c08 0%, #0c0602 100%);
+  border: 4px solid #e8d8a0; box-shadow: 0 0 0 4px #000, inset 0 0 0 4px #7a5a1a, 12px 12px 0 4px rgba(0,0,0,.55);
+}
+.bill-ui.shake { animation: billShakeX .35s steps(4) !important; }
+@keyframes billShakeX { 0%,100% { transform: translate(-50%,0); } 25% { transform: translate(calc(-50% - 6px),3px); } 50% { transform: translate(calc(-50% + 5px),-4px); } 75% { transform: translate(calc(-50% - 3px),2px); } }
+.bill-scene.glitching .bill-ui { animation: billShakeX .3s steps(3) infinite !important; }
+.bill-stamp {
+  position: absolute; top: -18px; left: 16px; margin: 0 !important; padding: 4px 10px !important;
+  font-size: 16px !important; line-height: 16px; color: #ffe23a !important; text-shadow: 2px 2px 0 #000 !important;
+  background: #0c0602; border: 2px solid #e8d8a0 !important; box-shadow: 0 0 0 2px #000; filter: none !important;
+}
+.bill-line {
+  margin-top: 8px !important; min-height: 72px !important;
+  font-size: 24px !important; line-height: 32px !important; color: #fff3c8 !important;
+  text-shadow: 3px 3px 0 #000 !important;
+}
+.bill-line .hl { font-size: 1em !important; color: #ffe23a !important; text-shadow: 3px 3px 0 #5a2a00 !important; animation: psBlink 1s steps(2) infinite !important; filter: none !important; }
+.bill-line .cur { color: #ffe23a !important; animation: psBlink .5s steps(2) infinite !important; }
+.bill-line.final { color: #ff5a4a !important; text-shadow: 3px 0 0 #0ff, -3px 0 0 #f0f, 3px 3px 0 #000 !important; }
+.bill-line.final .hl { color: #fff !important; text-shadow: 3px 0 0 #0ff, -3px 0 0 #f0f !important; animation: none !important; }
+@media (max-width: 700px) { .bill-line { font-size: 16px !important; line-height: 24px !important; min-height: 72px !important; } }
+
+/* pause icon drawn with two pixel bars: always dead centre */
+.btn-pause::before, .btn-pause::after {
+  content: ''; position: absolute; top: 50%; width: 6px; height: 16px; margin-top: -8px;
+  background: #fff; box-shadow: 2px 2px 0 #000;
+}
+.btn-pause::before { left: calc(50% - 8px); }
+.btn-pause::after { left: calc(50% + 2px); }
+@media (max-width: 700px), (max-height: 560px) { .btn-pause { top: calc(max(12px, env(safe-area-inset-top)) + 92px) !important; } }
+
+/* unlock / stage notice: a small toast under the HUD, never covering the play area */
+.level-banner, .level-banner.show:not(.hidden) {
+  inset: auto !important; top: calc(max(12px, env(safe-area-inset-top)) + 100px) !important; left: 50% !important;
+  transform: translateX(-50%); width: auto !important; height: auto !important;
+  background: none !important; display: block !important; opacity: 1 !important;
+}
+.level-banner.hidden { display: none !important; }
+.level-banner.show .level-banner-inner { animation: psToast .3s steps(3) both; }
+@keyframes psToast { from { transform: translateY(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.level-banner-inner { padding: 8px 16px !important; box-shadow: 0 0 0 4px #000, inset 0 0 0 4px var(--ps-edge2), 6px 6px 0 4px rgba(0,0,0,.5) !important; text-align: center; }
+.level-banner-stamp { display: none; }
+#levelBannerText { font-size: 16px !important; line-height: 16px; color: var(--ps-sel) !important; text-shadow: 2px 2px 0 #000 !important; white-space: nowrap; }
+#levelBannerSub { font-size: 8px !important; line-height: 8px; margin-top: 6px !important; white-space: nowrap; }
+
+/* ---------- system buttons (fullscreen / volume), bottom-right, slide in on menus ---------- */
+.sys-btns {
+  position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 70;
+  display: flex; gap: 10px; align-items: flex-end;
+  transform: translateX(calc(100% + 40px)); transition: transform .32s steps(5);
+  pointer-events: none; font-family: 'PSXPixel', monospace;
+}
+body.sys-on .sys-btns { transform: none; pointer-events: auto; }
+body.game-sealed .sys-btns { display: none; }
+.sys-btn {
+  position: relative; width: 56px; height: 56px; padding: 0; cursor: pointer;
+  background: repeating-conic-gradient(rgba(0,0,0,.22) 0 25%, rgba(0,0,0,0) 0 50%) 0 0 / 4px 4px, linear-gradient(180deg, #1e2a5c, #070a1c);
+  border: 3px solid #c9cddb; box-shadow: 0 0 0 3px #000, inset 0 0 0 3px #48548c, 5px 5px 0 3px rgba(0,0,0,.5);
+  color: #e6e8f2; outline: none;
+}
+.sys-btn svg { width: 28px; height: 28px; fill: currentColor; display: block; margin: auto; filter: drop-shadow(2px 2px 0 #000); }
+.sys-btn:hover, .sys-btn.on { color: #ffe14d; }
+.sys-btn:active { transform: translate(2px, 2px); }
+#btnFull .ic-close { display: none; }
+body.is-full #btnFull .ic-open { display: none; }
+body.is-full #btnFull .ic-close { display: inline; }
+#btnVol .ic-mute { display: none; }
+body.is-muted #btnVol .ic-wave { display: none; }
+body.is-muted #btnVol .ic-mute { display: inline; }
+.vol-panel {
+  position: absolute; right: 0; bottom: 70px; width: 56px; padding: 10px 0 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: repeating-conic-gradient(rgba(0,0,0,.22) 0 25%, rgba(0,0,0,0) 0 50%) 0 0 / 4px 4px, linear-gradient(180deg, #1e2a5c, #070a1c);
+  border: 3px solid #c9cddb; box-shadow: 0 0 0 3px #000, inset 0 0 0 3px #48548c, 5px 5px 0 3px rgba(0,0,0,.5);
+  animation: volIn .2s steps(3) both;
+}
+.vol-panel.hidden { display: none !important; }
+@keyframes volIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.vol-label, .vol-val { font-size: 8px; line-height: 8px; color: #8a90b0; text-shadow: 1px 1px 0 #000; -webkit-font-smoothing: none; }
+.vol-val { color: #ffe14d; font-size: 16px; line-height: 16px; }
+.vol-track { position: relative; width: 16px; height: 144px; background: #000; border: 2px solid #48548c; cursor: pointer; touch-action: none; }
+.vol-fill { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 80%;
+  background: repeating-linear-gradient(0deg, #7dff9a 0 6px, rgba(0,0,0,0) 6px 8px); }
+.vol-knob { position: absolute; left: -8px; width: 28px; height: 12px; margin-bottom: -6px; bottom: 80%;
+  background: #e6e8f2; border: 2px solid #000; box-shadow: 2px 2px 0 #000; }
+@media (max-width: 700px) { .sys-btn { width: 48px; height: 48px; } .vol-panel { width: 48px; bottom: 62px; } }

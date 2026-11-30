@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#050505">
 <title>GLEB RUN — Buddy Horror</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="psx_font.css">
+<link rel="stylesheet" href="psx_ui.css">
 </head>
 <body>
 <script>/* sealed archive: show the sealed screen from the very first paint (no menu flash while scripts load) */
@@ -48,7 +50,7 @@ document.addEventListener('dragstart',function(e){e.preventDefault();},true);</s
   <section id="title" class="panel">
     <div class="stamp">BUDDY HORROR // SIDE PROTOCOL</div>
     <h1>GLEB<br><em>RUN</em></h1>
-    <p>Два уровня. У каждого свой саундтрек. <kbd>X</kbd> — пауза.</p>
+    <p>Два уровня. У каждого свой саундтрек.</p>
     <ul class="controls">
       <li><kbd>←</kbd><kbd>→</kbd> / свайп — полоса</li>
       <li><kbd>↑</kbd><kbd>Space</kbd> / свайп вверх — прыжок</li>
@@ -107,11 +109,30 @@ document.addEventListener('dragstart',function(e){e.preventDefault();},true);</s
   <div class="broken-code">ERR_SECRET_CONSUMED // 0xB1LL</div>
 </section>
 
+
+<!-- system buttons: fullscreen + master volume (menus / pause / game over) -->
+<div id="sysBtns" class="sys-btns" aria-hidden="true">
+  <div id="volPanel" class="vol-panel hidden">
+    <div class="vol-label">ГРОМК.</div>
+    <div id="volTrack" class="vol-track"><div id="volFill" class="vol-fill"></div><div id="volKnob" class="vol-knob"></div></div>
+    <div id="volVal" class="vol-val">80</div>
+  </div>
+  <button type="button" id="btnFull" class="sys-btn" tabindex="-1" aria-label="Полный экран">
+    <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path class="ic-open" d="M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z"/><path class="ic-close" d="M4 1h2v5H1V4h3zM10 1h2v3h3v2h-5zM1 10h5v5H4v-3H1zM10 10h5v2h-3v3h-2z"/></svg>
+  </button>
+  <button type="button" id="btnVol" class="sys-btn" tabindex="-1" aria-label="Громкость">
+    <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M1 6h3l4-4h1v12H8l-4-4H1z"/><path class="ic-wave" d="M11 5h1v1h1v4h-1v1h-1zM13 3h1v1h1v8h-1v1h-1z"/><g class="ic-mute"><rect x="10" y="5" width="2" height="2"/><rect x="14" y="5" width="2" height="2"/><rect x="12" y="7" width="2" height="2"/><rect x="10" y="9" width="2" height="2"/><rect x="14" y="9" width="2" height="2"/></g></svg>
+  </button>
+</div>
+<script src="sealed_psx.js"></script>
 <canvas id="c"></canvas>
 <div id="vignette" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="psx.js"></script>
 <script src="audio_embed.js"></script>
+<script src="sfx_embed.js"></script>
+<script src="rare_poster.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
