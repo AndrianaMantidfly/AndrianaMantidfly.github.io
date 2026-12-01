@@ -475,6 +475,9 @@ body.game-sealed #c,
 body.game-sealed #vignette,
 body.game-sealed #billScene { display: none !important; }
 body.game-sealed #broken { display: flex !important; }
+/* пока PS1-холст запечатанного архива не запустился — чёрный экран, без старого HTML-варианта и его анимации */
+body.game-sealed #broken:not(.psx-on) { animation: none !important; background: #000 !important; }
+body.game-sealed #broken:not(.psx-on) > * { visibility: hidden !important; }
 
 
 /* ---- fixes ---- */

@@ -201,8 +201,11 @@
     raf = requestAnimationFrame(draw);
   }
 
-  function check() { if (document.body.classList.contains('game-sealed')) start(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();
+  function check() { if (document.body && document.body.classList.contains('game-sealed')) start(); }
+  // экран #broken в разметке стоит раньше этого скрипта — запускаемся сразу, не дожидаясь загрузки
+  // three.js и встроенных звуков (иначе 1–2 секунды был виден старый HTML-вариант экрана)
+  check();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
   // the archive can also get sealed live (end of the secret scene)
   try { new MutationObserver(check).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
 })();
