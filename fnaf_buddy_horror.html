@@ -44258,6 +44258,9 @@ function n7UpdateArena(dt) {
         if (typeof playTone === 'function') (window.__pss?__pss('n7UpdateArena:39',playTone):playTone)(600, 'square', 0.03, 0.02);
       } catch (eBlk) {}
       n7.bossShots.splice(i, 1);
+      // снаряд миномётчика, перехваченный орбитой / дроном / турелью, взрывается — как сбитый пулей
+      // (урон врагам рядом, игроку — нет)
+      if (s._mortar) { try { n7MortarExplode(s.x, s.y, { hurtPlayer: false, dmgEnemies: true }); } catch (eMxB) {} if (!n7 || !n7.bossShots) return; }
       continue;
     }
     if (n7.invuln <= 0 && Math.hypot(s.x - n7.px, s.y - n7.py) < s.r + ((typeof n7HeroHitR === 'function') ? n7HeroHitR() * 0.85 : 10)) {
@@ -59530,14 +59533,14 @@ function updateNight6(dt){
     }
     // Кампания: отдельная плашка прогресса — в правом верхнем углу (не мешает
     // HP/уровню в левом верхнем и подсказке управления внизу).
-    const hudW=Math.min(252,Math.max(196,W-18)), hudH=46, hudX=W-hudW-8, hudY=10;
+    const hudW=Math.min(286,Math.max(214,W-18)), hudH=60, hudX=W-hudW-8, hudY=10;
     ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(hudX,hudY,hudW,hudH);
     ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.strokeRect(hudX+.5,hudY+.5,hudW-1,hudH-1);
     const disp=c.location<=3?(n7.upgrades|0):localUpd(),target=c.location<=3?30:10;
     ctx.textAlign='right';ctx.font='bold 12px Courier New';ctx.fillStyle=c.location>=4?(c.location===4?'#77e8ff':'#ff7285'):'#ffd75a';
-    ctx.fillText('UPD '+disp,hudX+hudW-10,hudY+15);
-    ctx.font='10px Courier New';ctx.fillStyle='rgba(225,230,255,.78)';ctx.fillText(region().short,hudX+hudW-10,hudY+28);
-    const barX=hudX+10,barY=hudY+34,barW=hudW-20;ctx.fillStyle='rgba(255,255,255,.10)';ctx.fillRect(barX,barY,barW,5);
+    ctx.fillText('UPD '+disp,hudX+hudW-10,hudY+18);
+    ctx.font='10px Courier New';ctx.fillStyle='rgba(225,230,255,.78)';ctx.fillText(region().short,hudX+hudW-10,hudY+38);
+    const barX=hudX+10,barY=hudY+47,barW=hudW-20;ctx.fillStyle='rgba(255,255,255,.10)';ctx.fillRect(barX,barY,barW,5);
     ctx.fillStyle=c.location===5?'#e34a60':c.location===4?'#45d4ff':'#e5bd4b';ctx.fillRect(barX,barY,barW*clamp(disp/target,0,1),5);
     ctx.textAlign='right';ctx.font='10px Courier New';ctx.fillStyle='#b8dfff';ctx.fillText('SPACE · ПРЫЖОК    SHIFT · НАВЫК',W-10,H-13);
     if(c.bossActive){const b=n7.enemies&&n7.enemies.find(function(e){return e&&e._uid===c.bossUid;});if(b){const r=clamp(b.hp/Math.max(1,b.maxHp),0,1),bw=Math.min(340,W*.48),bx=(W-bw)/2;ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(bx,8,bw,28);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 12px Courier New';ctx.fillText((c.bossRole==='giant'?'◆ ':'◇ ')+(c.bossKind||'BOSS').toUpperCase(),W/2,20);ctx.fillStyle='rgba(255,255,255,.13)';ctx.fillRect(bx+8,25,bw-16,5);ctx.fillStyle=c.location===4?'#44dcff':c.location===5?'#e04b5f':'#f0b94c';ctx.fillRect(bx+8,25,(bw-16)*r,5);}}
