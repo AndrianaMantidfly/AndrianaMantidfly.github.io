@@ -11223,6 +11223,25 @@ html.psx-on #bbhBoot #bbhBootPct { font-family: 'Tiny5', monospace !important; f
 #bbhCN .cn-ch-name { font: bold 16px 'Courier New', monospace; color: #ffe27a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #bbhCN.cn-ch-done .cn-ch-name { color: #9cff9c; }
 #bbhCN .cn-ch-desc { font-size: 11px; color: #9a96c0; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bbhCN .cn-n7 { display: none; align-items: stretch; gap: 0; width: min(660px, 92%); margin: 22px auto 0; border: 2px solid #5a58a0; background: #0e0c1a; border-radius: 6px; }
+#bbhCN .cn-n7-a { border-radius: 0; border: 0; min-width: 64px; font-size: 22px; background: #181630; }
+#bbhCN .cn-n7-a:first-child { border-right: 2px solid #5a58a0; }
+#bbhCN .cn-n7-a:last-child { border-left: 2px solid #5a58a0; }
+#bbhCN .cn-n7-mid { flex: 1; min-width: 0; text-align: center; padding: 10px 12px 8px; }
+#bbhCN .cn-n7-tag { display: inline-block; font: bold 10px 'Courier New', monospace; letter-spacing: 2px; color: #0a0810; background: #ffd860; padding: 1px 8px; margin-bottom: 5px; }
+#bbhCN .cn-n7[data-mode="arena"] .cn-n7-tag { background: #ff7a5a; }
+#bbhCN .cn-n7-name { font: bold 18px 'Courier New', monospace; color: #ffe27a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bbhCN .cn-n7[data-mode="fortress"] .cn-n7-name { color: #7fc8ff; }
+#bbhCN .cn-n7[data-mode="hunter"] .cn-n7-name { color: #8fff9a; }
+#bbhCN .cn-n7[data-mode="arena"] .cn-n7-name { color: #ffab8f; }
+#bbhCN .cn-n7[data-mode="none"] .cn-n7-name { color: #b8b4d8; }
+#bbhCN .cn-n7-desc { font-size: 11px; color: #9a96c0; margin-top: 4px; min-height: 13px; }
+#bbhCN .cn-n7-dots { display: flex; justify-content: center; gap: 6px; margin-top: 7px; }
+#bbhCN .cn-n7-dots i { width: 6px; height: 6px; background: #34305a; display: block; }
+#bbhCN .cn-n7-dots i.on { background: #ffd860; }
+html.psx-on #bbhCN .cn-n7 { border-radius: 0 !important; border: 2px solid #8f95a6 !important; border-right-color: #262830 !important; border-bottom-color: #15161c !important; box-shadow: 3px 3px 0 #000 !important; background: #0b0a12 !important; }
+html.psx-on #bbhCN .cn-n7-a { box-shadow: none !important; }
+html.psx-on #bbhCN .cn-n7-name { font-family: 'PSX Start', 'Tiny5', monospace !important; font-weight: 400 !important; font-size: 14px !important; text-shadow: 2px 2px 0 #000 !important; }
 #bbhCN .cn-go { font-size: 18px; padding: 8px 22px; border-color: #c9a040; color: #ffe9a0; background: #2e1e08; flex: 0 0 auto; }
 html.psx-on #bbhCN, html.psx-on #bbhCN * { font-family: 'Tiny5', 'Courier New', monospace !important; }
 html.psx-on #bbhCN .cn-title, html.psx-on #bbhCN .cn-night, html.psx-on #bbhCN .cn-lock-t, html.psx-on #bbhCN .cn-ch-name { font-family: 'PSX Start', 'Tiny5', monospace !important; text-shadow: 3px 3px 0 #000 !important; font-weight: 400 !important; }
@@ -15506,7 +15525,9 @@ function retryNight() {
     try { const rb = document.getElementById('retryBtn'); if (rb) rb.textContent = 'ЕЩЁ РАЗ'; } catch (eRb) {}
     try { stopN7Music(); } catch (eM0) {}
     try { if (typeof stopAllGameMusic === 'function') stopAllGameMusic(); } catch (eM1) {}
-    bbhCnView = 7; bbhCnStart();
+    const cnPrev = window.__bbhCN;
+    const cnLeg = (window._bbhN7DeathPhase === 'hybrid' && cnPrev && cnPrev.n7mode === 'arena' && cnPrev.arenaLeg) ? cnPrev.arenaLeg : null;
+    bbhCnView = 7; bbhCnStart(cnLeg);
     return;
   }
   if (currentNight === 7 && (typeof n7StartArena === 'function' || typeof n7StartHybrid === 'function')) {
@@ -35858,7 +35879,9 @@ function bbhCnOpen(noTrans) {
       ov.innerHTML =
         '<div class="cn-head"><div class="cn-title">КАСТОМ НАЙТ</div><button type="button" class="cn-btn cn-back" onclick="bbhCnClose()">НАЗАД</button></div>' +
         '<div class="cn-nav"><button type="button" class="cn-btn cn-arrow" onclick="bbhCnNav(-1)">◀</button><div class="cn-night" id="bbhCnNight">НОЧЬ 1</div><button type="button" class="cn-btn cn-arrow" onclick="bbhCnNav(1)">▶</button></div>' +
-        '<div class="cn-body"><div class="cn-grid" id="bbhCnGrid"></div><div class="cn-lock" id="bbhCnLock"><div class="cn-lock-t">ПУТЬ ЗАКРЫТ</div><div class="cn-lock-s">Открой эту ночь выигрышем в бесконечном гембле</div></div></div>' +
+        '<div class="cn-body"><div class="cn-grid" id="bbhCnGrid"></div>' +
+        '<div class="cn-n7" id="bbhCnN7"><button type="button" class="cn-btn cn-arrow cn-n7-a" onclick="bbhCnN7Step(-1)">◀</button><div class="cn-n7-mid"><div class="cn-n7-tag" id="bbhCnN7Tag">АРЕНА</div><div class="cn-n7-name" id="bbhCnN7Name">ПРОЙТИ АРЕНУ</div><div class="cn-n7-desc" id="bbhCnN7Desc"></div><div class="cn-n7-dots" id="bbhCnN7Dots"></div></div><button type="button" class="cn-btn cn-arrow cn-n7-a" onclick="bbhCnN7Step(1)">▶</button></div>' +
+        '<div class="cn-lock" id="bbhCnLock"><div class="cn-lock-t">ПУТЬ ЗАКРЫТ</div><div class="cn-lock-s">Открой эту ночь выигрышем в бесконечном гембле</div></div></div>' +
         '<div class="cn-foot"><div class="cn-presets"><button type="button" class="cn-btn" onclick="bbhCnPreset(0)">ВСЕ 0</button><button type="button" class="cn-btn" onclick="bbhCnPreset(10)">ВСЕ 10</button><button type="button" class="cn-btn" onclick="bbhCnPreset(20)">ВСЕ 20</button></div>' +
         '<div class="cn-ch"><button type="button" class="cn-btn cn-arrow cn-ch-a" onclick="bbhCnChStep(-1)">◀</button><div class="cn-ch-mid"><div class="cn-ch-name" id="bbhCnChName">СВОЙ НАБОР</div><div class="cn-ch-desc" id="bbhCnChDesc"></div></div><button type="button" class="cn-btn cn-arrow cn-ch-a" onclick="bbhCnChStep(1)">▶</button></div>' +
         '<button type="button" class="cn-btn cn-go" id="bbhCnGo" onclick="bbhCnStart()">СТАРТ ▶</button></div>';
@@ -36020,13 +36043,65 @@ function bbhCnRender() {
   ov.classList.toggle('cn-locked', !open);
   ov.querySelectorAll('.cn-presets button, #bbhCnGo, .cn-ch button').forEach(function (b) { b.disabled = !open; });
   bbhCnRenderCh();
+  bbhCnRenderN7();
 }
-function bbhCnStart() {
+// ---- 7 ночь: пройти арену или сразу офис с выбранным наследием ----
+const BBH_CN_N7LEG = {
+  overdrive: { name: 'РАЗГОН', desc: 'Вспышка остывает на 10% быстрее; перегрев выше' },
+  fortress: { name: 'УКРЕПЛЕНИЕ', desc: 'Дверь −6% энергии; планшет засыпает чуть раньше' },
+  hunter: { name: 'СЛЕЖЕНИЕ', desc: 'След Воука −8%/теряния; призраки накапливают ЭХО быстрее' }
+};
+const BBH_CN_N7MODES = ['arena', 'overdrive', 'fortress', 'hunter', 'none'];
+// уровень наследия = лучший, что игрок набирал на арене (минимум 1)
+function bbhCnN7LegLevel(id) { try { return Math.max(1, Math.min(3, ((bbhArg && bbhArg.n7LegBest) || {})[id] | 0)); } catch (e) { return 1; } }
+function bbhCnN7RecordLeg(leg) {
+  try {
+    if (!bbhArg || !leg || !BBH_CN_N7LEG[leg.id]) return;
+    if (!bbhArg.n7LegBest || typeof bbhArg.n7LegBest !== 'object') bbhArg.n7LegBest = {};
+    if ((leg.level | 0) > (bbhArg.n7LegBest[leg.id] | 0)) { bbhArg.n7LegBest[leg.id] = leg.level | 0; bbhCnSave(); }
+  } catch (e) {}
+}
+function bbhCnN7Leg(id) { const L = BBH_CN_N7LEG[id]; return L ? { id: id, name: L.name, desc: L.desc, level: bbhCnN7LegLevel(id) } : null; }
+function bbhCnN7Mode() { const m = bbhArg && bbhArg.cnN7Mode; return BBH_CN_N7MODES.indexOf(m) >= 0 ? m : 'arena'; }
+function bbhCnN7Step(d) {
+  if (!bbhCnState().unlocked[7]) return;
+  const i = BBH_CN_N7MODES.indexOf(bbhCnN7Mode());
+  bbhArg.cnN7Mode = BBH_CN_N7MODES[(i + d + BBH_CN_N7MODES.length) % BBH_CN_N7MODES.length];
+  bbhCnSnd('step', d > 0 ? 1.1 : 0.92);
+  bbhCnSave();
+  bbhCnRenderN7();
+}
+function bbhCnRenderN7() {
+  const box = document.getElementById('bbhCnN7'); if (!box) return;
+  const show = bbhCnView === 7;
+  box.style.display = show ? 'flex' : 'none';
+  if (!show) return;
+  const m = bbhCnN7Mode(), nm = document.getElementById('bbhCnN7Name'), ds = document.getElementById('bbhCnN7Desc'), tg = document.getElementById('bbhCnN7Tag');
+  let name, desc, tag;
+  if (m === 'arena') { name = 'ПРОЙТИ АРЕНУ'; desc = 'Сначала арена: наследие по твоей сборке, потом офис 12:00–6:00.'; tag = 'АРЕНА'; }
+  else if (m === 'none') { name = 'БЕЗ НАСЛЕДИЯ'; desc = 'Арена пропускается — сразу офис, без бонусов.'; tag = 'СРАЗУ ОФИС'; }
+  else { const L = bbhCnN7Leg(m); name = 'НАСЛЕДИЕ · ' + L.name + ' · УР.' + L.level; desc = L.desc + '. Арена пропускается — сразу офис.'; tag = 'СРАЗУ ОФИС'; }
+  if (nm) nm.textContent = name;
+  if (ds) ds.textContent = desc;
+  if (tg) tg.textContent = tag;
+  box.dataset.mode = m;
+  const dots = document.getElementById('bbhCnN7Dots');
+  if (dots) dots.innerHTML = BBH_CN_N7MODES.map(function (k) { return '<i' + (k === m ? ' class="on"' : '') + '></i>'; }).join('');
+  const open = !!bbhCnState().unlocked[7];
+  box.querySelectorAll('button').forEach(function (b) { b.disabled = !open; });
+}
+function bbhCnStart(retryLeg) {
   const st = bbhCnState(), night = bbhCnView;
   if (!st.unlocked[night]) return;
   const ai = Object.assign({}, bbhCnNightAI(night)), so = bbhCnNoTime(night) ? {} : Object.assign({}, bbhCnNightST(night));
   const ch = bbhCnMatchCh(night, ai, so);
   const sess = { night: night, ai: ai, st: so, ch: ch ? ch[0] : null, chName: ch ? ch[1] : null };
+  if (night === 7) {
+    sess.n7mode = bbhCnN7Mode();
+    // смерть в офисе после арены — «ещё раз» сразу в офис с тем же заработанным наследием
+    if (retryLeg && retryLeg.id) { sess.leg = JSON.parse(JSON.stringify(retryLeg)); sess.arenaLeg = sess.leg; }
+    else if (sess.n7mode !== 'arena' && sess.n7mode !== 'none') sess.leg = bbhCnN7Leg(sess.n7mode);
+  }
   try { extraUiClickSound(); } catch (e) {}
   const ov = document.getElementById('bbhCN'); if (ov) ov.style.display = 'none';
   bbhCnAmbStop();
@@ -36047,6 +36122,14 @@ function bbhCnStart() {
     try { if (typeof bbhClearNight7Runtime === 'function') bbhClearNight7Runtime(); } catch (e) {}
     n7 = { phase: 'hybrid' };
     window._bbhSkipPhoneCall = true;   // как и в остальных кастом-ночах — без звонка
+    if (sess.n7mode === 'arena' && !sess.leg) {
+      // режим «пройти арену»: наследие считается по сборке, офис стартует после босса
+      try { window._bbhN7ArenaLegacy = null; } catch (eL) {}
+      try { n7StartArena(false); } catch (e) { console.error('CN N7 arena', e); }
+      try { lastTime = performance.now(); if (typeof ensureGameLoop === 'function') ensureGameLoop(); } catch (e) {}
+      try { setTimeout(function () { if (n7) { n7.msg = 'КАСТОМ НАЙТ · АРЕНА'; n7.msgT = 2.4; } }, 600); } catch (e) {}
+      return;
+    }
     try { n7StartHybrid(); } catch (e) { console.error('CN N7', e); }
     try { if (typeof fitCanvas === 'function') fitCanvas(); } catch (e) {}
     try { lastTime = performance.now(); if (typeof ensureGameLoop === 'function') ensureGameLoop(); } catch (e) {}
@@ -48096,14 +48179,21 @@ function n7StartHybrid() {
   // Это связывает две половины Ночи 7: победа в арене теперь влияет на то,
   // с каким преимуществом/компромиссом игрок входит в 12:00–6:00.
   // Наследие: при ЕЩЁ РАЗ из офиса n7 уже null — берём сохранённый снимок.
+  let __cnN7 = null;
+  try { if (window.__bbhCN && window.__bbhCN.night === 7) { __cnN7 = window.__bbhCN; window._bbhSkipPhoneCall = true; } } catch (eCn0) {}
+  let __fromArena = false;
   const arenaLegacy = (function(){
-    try { if (window.__bbhCN && window.__bbhCN.night === 7) return null; } catch (eCnL) {}   // кастом найт — без наследия
-    try {
+    // кастом найт: выбранное наследие / без наследия / по сборке только что пройденной арены
+    if (__cnN7) {
+      if (__cnN7.leg && __cnN7.leg.id) return JSON.parse(JSON.stringify(__cnN7.leg));
+      if (__cnN7.n7mode !== 'arena') return null;
+    }
+    if (!__cnN7) try {
       if (window._bbhN7ArenaLegacy && window._bbhN7ArenaLegacy.id) {
         return JSON.parse(JSON.stringify(window._bbhN7ArenaLegacy));
       }
     } catch (eLeg0) {}
-    try {
+    if (!__cnN7) try {
       if (n7 && n7.hybrid && n7.hybrid.arenaLegacy && n7.hybrid.arenaLegacy.id) {
         return JSON.parse(JSON.stringify(n7.hybrid.arenaLegacy));
       }
@@ -48120,11 +48210,15 @@ function n7StartHybrid() {
     if (!n7 || (!(n7.upgrades) && !(n7.items) && !(n7.damage))) {
       return { id:'overdrive', name:'РАЗГОН', desc:'Вспышка остывает на 10% быстрее; перегрев выше', level:1 };
     }
+    __fromArena = true;
     if (defensive >= aggression + 3 || hp >= 9) return { id:'fortress', name:'УКРЕПЛЕНИЕ', desc:'Дверь −6% энергии; планшет засыпает чуть раньше', level:Math.min(3, Math.max(1, Math.floor(defensive/3))) };
     if (control >= aggression + 1) return { id:'hunter', name:'СЛЕЖЕНИЕ', desc:'След Воука −8%/теряния; призраки накапливают ЭХО быстрее', level:Math.min(3, Math.max(1, Math.floor(control/2))) };
     return { id:'overdrive', name:'РАЗГОН', desc:'Вспышка остывает на 10% быстрее; перегрев выше', level:Math.min(3, Math.max(1, Math.floor(aggression/4))) };
   })();
-  if (arenaLegacy) { try { window._bbhN7ArenaLegacy = JSON.parse(JSON.stringify(arenaLegacy)); } catch (eSaveLeg) {} }
+  if (arenaLegacy && !__cnN7) { try { window._bbhN7ArenaLegacy = JSON.parse(JSON.stringify(arenaLegacy)); } catch (eSaveLeg) {} }
+  // заработанное на арене открывает уровень наследия для кастом найта
+  if (arenaLegacy && __fromArena) { try { if (typeof bbhCnN7RecordLeg === 'function') bbhCnN7RecordLeg(arenaLegacy); } catch (eRec) {} }
+  if (__cnN7 && arenaLegacy && __fromArena) { try { __cnN7.arenaLeg = JSON.parse(JSON.stringify(arenaLegacy)); } catch (eCnA) {} }
   try { stopN7Music(); } catch (e) {}
   try { if (typeof n7StopOggMusic === 'function') n7StopOggMusic(); } catch (e2) {}
   try { if (typeof stopMusic === 'function') stopMusic(); } catch (e3) {}
